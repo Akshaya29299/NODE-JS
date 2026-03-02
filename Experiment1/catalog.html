@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Catalog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>Book Catalog</header>
+
+<div class="container">
+  <div class="catalog">
+
+    <div class="book">
+      <h3>Java Basics</h3>
+      <p>₹299</p>
+      <button onclick="addToCart('Java Basics')">Add to Cart</button>
+    </div>
+
+    <div class="book">
+      <h3>Web Development</h3>
+      <p>₹399</p>
+      <button onclick="addToCart('Web Development')">Add to Cart</button>
+    </div>
+
+    <div class="book">
+      <h3>Data Structures</h3>
+      <p>₹349</p>
+      <button onclick="addToCart('Data Structures')">Add to Cart</button>
+    </div>
+
+  </div>
+
+  <br>
+  <button onclick="location.href='cart.html'">Go to Cart</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

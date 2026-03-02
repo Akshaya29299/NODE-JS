@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>E-Ticket Booking</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-4">
+
+<h2 class="text-center mb-4">🎬 E-Ticket Booking System</h2>
+
+<!-- LOGIN -->
+<div id="loginSection" class="card p-4 mb-4">
+    <h4>Login</h4>
+    <input id="phone" class="form-control mb-2" placeholder="Phone Number">
+    <input id="pass" type="password" class="form-control mb-2" placeholder="Password">
+    <button class="btn btn-primary" onclick="login()">Login</button>
+</div>
+
+<!-- BOOKING -->
+<div id="bookingSection" class="card p-4 mb-4" style="display:none;">
+    <h4>Book Tickets</h4>
+
+    <p><b>Empty Seats:</b> <span id="emptySeats"></span></p>
+
+    <input id="seatCount" type="number" class="form-control mb-2"
+           placeholder="Enter number of seats">
+
+    <button class="btn btn-success" onclick="bookSeats()">Allocate Seats</button>
+
+    <button class="btn btn-secondary mt-2" onclick="resetBooking()">Reset All Seats</button>
+
+    <button class="btn btn-info mt-2" onclick="viewLog()">View Login Log</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultSection" class="card p-4" style="display:none;">
+    <h4>✅ Booking Confirmed</h4>
+    <p>Allocated Seats: <span id="allocated"></span></p>
+    <p>Total Cost: ₹<span id="totalCost"></span></p>
+
+    <button class="btn btn-primary" onclick="bookMore()">Book More</button>
+</div>
+
+</div>
+
+<script>
+
+// ===== DATA =====
+let totalSeats = 40;
+let ticketPrice = 150;
+
+let bookedSeats = [];
+let usersLog = JSON.parse(localStorage.getItem("usersLog")) || [];
+let bookingHistory = JSON.parse(localStorage.getItem("bookingHistory")) || [];
+
+let currentAllocation = [];
+let currentUser = "";
+
+// ===== LOGIN =====
+function login(){
+    let phone = document.getElementById("phone").value;
+    let pass = document.getElementById("pass").value;
+
+    if(phone === "" || pass === ""){
+        alert("Enter phone and password");
+        return;
+    }
+
+    currentUser = phone;
+
+    // save login record
+    usersLog.push({
+        phone: phone,
+        time: new Date().toLocaleString()
+    });
+    localStorage.setItem("usersLog", JSON.stringify(usersLog));
+
+    document.getElementById("loginSection").style.display="none";
+    document.getElementById("bookingSection").style.display="block";
+
+    updateEmptySeats();
+}
+
+// ===== EMPTY COUNT =====
+function updateEmptySeats(){
+    document.getElementById("emptySeats").innerText =
+        totalSeats - bookedSeats.length;
+}
+
+// ===== BOOK =====
+function bookSeats(){
+    let count = parseInt(document.getElementById("seatCount").value);
+
+    if(!count || count <= 0){
+        alert("Enter valid seat count");
+        return;
+    }
+
+    let empty = totalSeats - bookedSeats.length;
+
+    if(count > empty){
+        alert("Not enough seats available");
+        return;
+    }
+
+    currentAllocation = [];
+
+    for(let i=1;i<=totalSeats && currentAllocation.length<count;i++){
+        if(!bookedSeats.includes(i)){
+            currentAllocation.push(i);
+        }
+    }
+
+    bookedSeats = bookedSeats.concat(currentAllocation);
+    localStorage.setItem("bookedSeats", JSON.stringify(bookedSeats));
+
+    // save booking history
+    bookingHistory.push({
+        user: currentUser,
+        seats: currentAllocation,
+        totalCost: count * ticketPrice,
+        time: new Date().toLocaleString()
+    });
+    localStorage.setItem("bookingHistory", JSON.stringify(bookingHistory));
+
+    // show result
+    document.getElementById("bookingSection").style.display="none";
+    document.getElementById("resultSection").style.display="block";
+
+    document.getElementById("allocated").innerText =
+        currentAllocation.join(", ");
+
+    document.getElementById("totalCost").innerText =
+        count * ticketPrice;
+
+    updateEmptySeats();
+}
+
+// ===== BOOK MORE =====
+function bookMore(){
+    document.getElementById("resultSection").style.display="none";
+    document.getElementById("bookingSection").style.display="block";
+    document.getElementById("seatCount").value="";
+    updateEmptySeats();
+}
+
+// ===== RESET =====
+function resetBooking(){
+    if(!confirm("Are you sure to reset all seats?")) return;
+
+    localStorage.removeItem("bookedSeats");
+    bookedSeats = [];
+    updateEmptySeats();
+    alert("All seats reset!");
+}
+
+// ===== VIEW LOGIN LOG =====
+function viewLog(){
+    let logs = JSON.parse(localStorage.getItem("usersLog")) || [];
+
+    if(logs.length === 0){
+        alert("No login records");
+        return;
+    }
+
+    let text = "Login History:\n\n";
+    logs.forEach(l => {
+        text += `Phone: ${l.phone} | Time: ${l.time}\n`;
+    });
+
+    alert(text);
+}
+
+// ===== INIT (AUTO-FIX) =====
+window.onload = function(){
+    bookedSeats = JSON.parse(localStorage.getItem("bookedSeats")) || [];
+
+    // safety reset if corrupted
+    if(bookedSeats.length > totalSeats){
+        bookedSeats = [];
+        localStorage.setItem("bookedSeats", JSON.stringify(bookedSeats));
+    }
+
+    updateEmptySeats();
+};
+
+</script>
+
+</body>
+</html>
